@@ -2990,13 +2990,14 @@ function profRender(){
   }
   $("#cjBody").innerHTML = `<div class="card"><div class="acts" style="margin-top:0"><button class="btn" data-a="profCamb">Cambiar clave de profesor</button><button class="btn" data-a="profOut">Cerrar zona profesor</button></div></div>
     <div class="card"><div class="field switch" style="padding:0"><span class="lb" style="margin:0">Modo práctica<small class="tnote" style="display:block;font-weight:400">En la caja, el estudiante calcula el saldo que le queda antes de terminar la compra o el giro</small></span><button class="tog${D.caja.prac ? " on" : ""}" data-a="prac" aria-label="Modo práctica"></button></div></div>
+    <div class="card"><h2>Agregar estudiantes</h2>
+      <label class="l" for="cjN">Nombres (uno por línea)</label><textarea id="cjN" rows="4" placeholder="Martina&#10;Benjamín&#10;Josefa" autocomplete="off"></textarea>
+      <span class="hint" style="text-align:left;margin-top:4px">Puedes pegar la lista del curso. Los nombres repetidos se omiten.</span>
+      <label class="l" for="cjS">Saldo inicial de cada uno</label><input type="text" inputmode="numeric" id="cjS" placeholder="Ej.: 20000" autocomplete="off">
+      <div class="acts"><button class="btn primary" data-a="crear">Agregar</button></div></div>
     <div class="card"><h2>Cuentas</h2>${cu.length ? cu.map(c=>`<div class="cjr"><span><b style="color:var(--text)">${esc(c.nom)}</b><small>${c.blq ? "Bloqueada" : cjListo(c) ? "Claves creadas" : "Claves pendientes (primer uso)"} · ${c.tag ? "tarjeta vinculada" : "sin tarjeta"}</small></span><b>${clp(c.saldo)}</b></div>
       <div class="cjpay cjsm" style="margin:2px 0 12px"><button class="btn" data-a="abonar" data-id="${esc(c.id)}">Abonar</button><button class="btn" data-a="vincular" data-id="${esc(c.id)}">Tarjeta</button>${c.blq ? `<button class="btn" data-a="desbloq" data-id="${esc(c.id)}">Desbloquear</button>` : ""}<button class="btn" data-a="restab" data-id="${esc(c.id)}">Restablecer claves</button><button class="btn danger" data-a="borrar" data-id="${esc(c.id)}">Borrar</button></div>`).join("")
       : `<div class="empty">No hay cuentas todavía.</div>`}</div>
-    <div class="card"><h2>Nueva cuenta</h2>
-      <label class="l" for="cjN">Nombre</label><input type="text" id="cjN" maxlength="30" placeholder="Ej.: Martina" autocomplete="off">
-      <label class="l" for="cjS">Saldo inicial</label><input type="text" inputmode="numeric" id="cjS" placeholder="Ej.: 20000" autocomplete="off">
-      <div class="acts"><button class="btn primary" data-a="crear">Crear cuenta</button></div></div>
     <div class="card"><h2>Movimientos de todas las cuentas</h2>${mv.length ? mv.slice(0, 150).map(m=>cjMovRow(m, true)).join("") : `<div class="empty">Aún no hay movimientos.</div>`}</div>
     <div class="acts"><button class="btn danger" data-a="reiniciar">Reiniciar caja</button></div>`;
 }
@@ -3048,9 +3049,14 @@ function cjClick(e){
   if(a==="posCu" && c){ CJN.stop(); posCard(c); }
   else if(a==="posRev") posRevisar();
   else if(a==="prac"){ D.caja.prac = !D.caja.prac; save(); b.classList.toggle("on", D.caja.prac); }
-  else if(a==="crear"){ const n = $("#cjN").value.trim(); if(!n){ $("#cjN").focus(); return; }
-    const u = {id:newId(), nom:n, saldo:0, tag:null}, s0 = cjInt($("#cjS").value); D.caja.cu.push(u);
-    if(s0 > 0){ u.saldo = s0; cjMov(u, "abono", s0, "Saldo inicial"); } save(); cjRender(); toast("Cuenta creada"); }
+  else if(a==="crear"){
+    const ns = $("#cjN").value.split(/[\n;]+/).map(s=>s.replace(/^\s*\d+[.)-]?\s+/, "").trim().slice(0, 30)).filter(Boolean);
+    if(!ns.length){ $("#cjN").focus(); return; }
+    const s0 = cjInt($("#cjS").value), ya = new Set(D.caja.cu.map(c=>c.nom.toLowerCase())); let k = 0, rep = 0;
+    ns.forEach(n=>{ if(ya.has(n.toLowerCase())){ rep++; return; } ya.add(n.toLowerCase());
+      const u = {id:newId(), nom:n, saldo:0, tag:null}; D.caja.cu.push(u); k++;
+      if(s0 > 0){ u.saldo = s0; cjMov(u, "abono", s0, "Saldo inicial"); } });
+    save(); cjRender(); toast(`${k} estudiante${k===1 ? "" : "s"} agregado${k===1 ? "" : "s"}` + (rep ? ` · ${rep} repetido${rep===1 ? "" : "s"} omitido${rep===1 ? "" : "s"}` : "")); }
   else if(a==="vincular" && c) cjVincular(c);
   else if(a==="desbloq" && c){ c.f = 0; c.blq = false; save(); cjRender(); toast("Cuenta desbloqueada"); }
   else if(a==="restab" && c) cjConfirma(`¿Restablecer las claves de ${esc(c.nom)}?`, "Se borran sus tres claves y se desbloquea la cuenta. La próxima vez que entre a Mi cuenta deberá crearlas de nuevo.", "Restablecer", ()=>{ c.pa = c.pt = c.pc = null; c.f = 0; c.blq = false; save(); });
