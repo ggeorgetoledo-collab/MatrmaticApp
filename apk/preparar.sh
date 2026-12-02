@@ -18,9 +18,15 @@ add 'permission.ACCESS_FINE_LOCATION' '<uses-permission android:name="android.pe
 add 'permission.ACCESS_COARSE_LOCATION' '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />'
 add 'hardware.camera"' '<uses-feature android:name="android.hardware.camera" android:required="false" />'
 add 'hardware.location.gps' '<uses-feature android:name="android.hardware.location.gps" android:required="false" />'
+# NFC (Caja NFC): lee el número del chip de tarjetas; no es obligatorio tener NFC
+add 'permission.NFC"' '<uses-permission android:name="android.permission.NFC" />'
+add 'hardware.nfc"' '<uses-feature android:name="android.hardware.nfc" android:required="false" />'
 
-# La pantalla no se apaga mientras la app está abierta
+# Plugin nativo NfcLector (modo lector de Android) para la Caja NFC
 A=$(find android/app/src/main/java -name MainActivity.java)
+cp apk/NfcLector.java "$(dirname "$A")/NfcLector.java"
+
+# La pantalla no se apaga mientras la app está abierta; se registra el plugin NfcLector
 cat > "$A" <<'JAVA'
 package cl.matematicapp.app;
 
@@ -31,6 +37,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NfcLector.class);
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }

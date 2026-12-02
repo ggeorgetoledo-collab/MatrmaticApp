@@ -279,6 +279,28 @@ textarea{min-height:70px;resize:vertical}
 .xcalc .e{flex:1;min-width:0;font-size:15px;color:var(--text);word-break:break-word}
 .xcalc .v{font-family:var(--head);font-weight:700;color:var(--accent);white-space:nowrap}
 .xcalc .x{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--ink);font-size:18px;line-height:1;flex:0 0 auto;color:var(--muted)}
+
+/* ---------- Caja NFC (simulador de pagos con dinero ficticio) ---------- */
+.cjsim{text-align:center;font-family:var(--pix);font-size:11px!important;letter-spacing:.04em;color:var(--accent)!important;margin:0 0 8px!important}
+.cjamt{padding:10px 12px!important;text-align:right!important}
+.cjamt b{display:block;font-size:clamp(34px,11vw,48px);line-height:1.1;overflow-wrap:anywhere}
+.cjkeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cjkeys .btn{min-height:58px;font-size:22px}
+.cjc{text-align:center}
+.cjbig{font-family:var(--head);font-weight:700;font-size:30px;margin:2px 0}
+.cjwave{position:relative;height:170px;display:grid;place-items:center}
+.cjwave span{position:absolute;width:80px;height:80px;border-radius:50%;border:3px solid var(--accent);opacity:0;animation:cjp 2s infinite ease-out}
+.cjwave span:nth-child(2){animation-delay:.66s}.cjwave span:nth-child(3){animation-delay:1.33s}
+.cjwave svg{position:relative;width:72px;height:72px;stroke:var(--text);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cjp{from{transform:scale(.6);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.cjpay{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cjpay .btn{flex:1 1 140px;padding:0 10px}
+.cjr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.cjr:last-child{border-bottom:0}
+.cjr span{color:var(--muted)}.cjr b{text-align:right;white-space:nowrap}.cjr small{display:block;color:var(--muted);font-size:13px}
+.cjv{position:relative;overflow:hidden}
+.cjv::after{content:"SIMULACIÓN · DINERO FICTICIO";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-22deg);font-family:var(--pix);font-size:20px;color:var(--accent);opacity:.16;pointer-events:none;text-align:center}
+.cjok{width:60px;height:60px;border-radius:50%;margin:4px auto 6px;display:grid;place-items:center;font-size:32px;font-weight:700;color:#fff;background:var(--ok);border:2px solid var(--ink)}.cjok.no{background:var(--danger)}
+.cjneg{color:var(--danger)}.cjpos{color:var(--ok)}
+.cjmsg{margin-top:10px;padding:10px 12px;border-radius:8px;border:2px solid var(--ink);font-weight:700}.cjmsg.ok{color:var(--ok)}.cjmsg.no{color:var(--danger)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
 </head>
@@ -402,6 +424,13 @@ textarea{min-height:70px;resize:vertical}
       <div class="acts" style="margin-top:0"><button class="btn primary" id="zSave">Guardar experimento</button><button class="btn" id="zCsv">Descargar CSV</button></div>
       <div class="acts"><button class="btn danger" id="zReset">Reiniciar</button></div>
     </div>
+  </section>
+
+  <!-- ============ CAJA NFC ============ -->
+  <section class="scr" id="s-caja" hidden>
+    <p class="cjsim">Simulador escolar · dinero ficticio</p>
+    <div class="seg" id="cjTab"><button data-c="cobrar">Cobrar</button><button data-c="cuentas">Cuentas</button><button data-c="movs">Movimientos</button></div>
+    <div id="cjBody" style="margin-top:12px"></div>
   </section>
 
   <!-- ============ SOMBRAS Y TALES ============ -->
@@ -641,6 +670,16 @@ textarea{min-height:70px;resize:vertical}
       </ol>
     </div>
     <div class="card">
+      <h2>Caja NFC</h2>
+      <ol>
+        <li>Simula una caja de pago con <b>dinero ficticio</b> para practicar compras, saldo y dinero restante. No cobra nada real.</li>
+        <li>En <b>Cuentas</b> crea una cuenta por estudiante con su saldo y vincula una tarjeta NFC (Bip!, TNE, credencial). La app solo lee el número del chip.</li>
+        <li>Muchas tarjetas bancarias cambian su número en cada toque: igual sirven, y la caja pregunta quién paga. Sin tarjeta, usa <b>Simular toque</b>.</li>
+        <li>El NFC funciona en el <b>APK de Android</b> (con el NFC del teléfono encendido) y en Chrome para Android; en iPhone usa Simular toque.</li>
+        <li><b>Modo práctica:</b> antes del comprobante, el estudiante calcula cuánto dinero le queda.</li>
+      </ol>
+    </div>
+    <div class="card">
       <h2>Instalar como app</h2>
       <p><b>iPhone (Safari):</b> Compartir › <b>Agregar a pantalla de inicio</b>.</p>
       <p><b>Android (Chrome):</b> menú ⋮ › <b>Agregar a la pantalla principal</b>, o instala el archivo APK.</p>
@@ -704,6 +743,7 @@ if(!D.arCur || !Array.isArray(D.arCur.ll)) D.arCur = {ll:[]};
 if(!D.rx || !Array.isArray(D.rx.tries)) D.rx = {p:"Persona 1", tries:[]};
 ["alt","pend","fot","azar","tal","ter","reac","enc","tab"].forEach(k=>{ if(!Array.isArray(D[k])) D[k] = []; });
 if(!D.az) D.az = {x:"moneda", s:"", ev:null};
+if(!D.caja || !Array.isArray(D.caja.cu) || !Array.isArray(D.caja.mv)) D.caja = {cu:[{id:"cja", nom:"Estudiante A", saldo:5000, tag:null}, {id:"cjb", nom:"Estudiante B", saldo:1500, tag:null}], mv:[], prac:false};
 const S = D.s;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){ toast("No se pudo guardar en este navegador"); } }
 
@@ -2461,6 +2501,7 @@ $("#xHelp").onclick = ()=>{
 };
 /* ============================== datos y tablas ============================== */
 const IC = {
+  caja:'<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M2.5 10h13"/><path d="M18.5 9.5a4 4 0 0 1 0 5"/><path d="M20.8 7.5a7 7 0 0 1 0 9"/>',
   alt:'<path d="M3 20h18"/><path d="M17 20V5"/><path d="M4 20L17 5" stroke-dasharray="1.6 2.4"/><path d="M8.6 20a4.6 4.6 0 0 0-1.4-3.3"/><circle class="f" cx="17" cy="5" r="1.6"/>',
   pend:'<path d="M3 19h18V8z"/><path d="M18.3 19v-2.7H21"/><path d="M8.2 19a5.2 5.2 0 0 0-.4-2.1"/>',
   fotos:'<rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M5 17.5c3-11.5 11-11.5 14 0"/><circle class="f" cx="7.3" cy="11.8" r="1.3"/><circle class="f" cx="12" cy="8.2" r="1.3"/><circle class="f" cx="16.7" cy="11.8" r="1.3"/>',
@@ -2544,6 +2585,185 @@ $$(".tog[data-k]").forEach(t=>{ const k = t.dataset.k; t.classList.toggle("on", 
 const setH0Txt = ()=>$("#setH0").textContent = fmt(S.h0, 2) + " m · Cambiar";
 $("#setH0").onclick = ()=>editNum("Altura de tus ojos h₀", "Desde el suelo hasta tus ojos. Se suma en Alturas porque el ángulo se mide desde tus ojos.", "h0", setH0Txt);
 
+/* ============================== CAJA NFC: simulador de pagos con dinero ficticio ============================== */
+/* Lector: en el APK usa el plugin nativo NfcLector (modo lector de Android, lee también tarjetas bancarias);
+   en Chrome para Android usa Web NFC; si no hay NFC, "Simular toque". Solo se lee el número del chip. */
+const CJ = {tab:"cobrar", st:"monto", monto:0, glosa:"", pend:null, tag:null, nfc:"", int:0};
+const clp = n=>(n < 0 ? "−" : "") + "$" + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const cjInt = s=>{ const v = parseInt(String(s==null?"":s).replace(/[^\d]/g, ""), 10); return isFinite(v) ? v : 0; };
+const cjCu = id=>D.caja.cu.find(c=>c.id===id);
+const cjFijo = s=>!!s && !(s.split(":").length===4 && s.indexOf("08")===0);
+const CJN = {cb:null, ac:null, h:null,
+  plug(){ return NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.NfcLector : null; },
+  async start(cb, st){
+    await this.stop(); this.cb = cb; const P = this.plug();
+    if(P){
+      try{
+        if(!this.h) this.h = await P.addListener("tag", d=>this.fire(d));
+        const r = await P.iniciar();
+        st(r.estado==="ok" ? "Lector NFC activo: acerca la tarjeta a la parte trasera del teléfono."
+          : r.estado==="apagado" ? "El NFC del teléfono está apagado. Actívalo en Ajustes › Conexiones y vuelve a cobrar."
+          : "Este teléfono no tiene NFC. Usa «Simular toque».");
+      }catch(e){ st("No se pudo activar el NFC. Usa «Simular toque»."); }
+      return;
+    }
+    if("NDEFReader" in window){
+      try{ this.ac = new AbortController(); const r = new NDEFReader(); await r.scan({signal:this.ac.signal});
+        r.onreading = ev=>{ const s = ev.serialNumber || ""; this.fire({id:s, fijo:cjFijo(s)}); };
+        r.onreadingerror = ()=>this.fire({id:"", fijo:false});
+        st("Lector NFC activo: acerca la tarjeta a la parte trasera del teléfono.");
+      }catch(e){ st("NFC no disponible aquí (" + e.name + "). Revisa que el NFC esté encendido, o usa «Simular toque»."); }
+      return;
+    }
+    st("Este navegador no lee NFC: instala el APK de MatematicApp en Android, o usa «Simular toque».");
+  },
+  fire(d){ const cb = this.cb; if(!cb) return; this.stop(); cb(d || {}); },
+  async stop(){ this.cb = null; try{ if(this.ac) this.ac.abort(); }catch(e){} this.ac = null;
+    const P = this.plug(); if(P){ try{ await P.detener(); }catch(e){} } }
+};
+
+function cjCobrarHTML(){
+  const cu = D.caja.cu;
+  if(CJ.st==="espera") return `<div class="card cjc"><p class="tnote">Cobrando</p><div class="cjbig">${clp(CJ.monto)}</div>
+      <div class="cjwave"><span></span><span></span><span></span><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="7"/><path d="M27 24a10 10 0 0 1 0 16"/><path d="M33 19a17 17 0 0 1 0 26"/></svg></div>
+      <b>Acerca la tarjeta al teléfono</b><p class="tnote" id="cjSt" style="margin-top:6px">${esc(CJ.nfc)}</p></div>
+    <div class="card"><h2>Simular toque</h2><p>Sin tarjeta, elige quién paga:</p>
+      <div class="cjpay">${cu.map(c=>`<button class="btn" data-a="pagar" data-id="${esc(c.id)}">${esc(c.nom)}</button>`).join("")}</div></div>
+    <button class="btn wide" data-a="cancelar">Cancelar</button>`;
+  if(CJ.st==="desc"){ const t = CJ.tag || {};
+    return `<div class="card cjc"><h2>${t.fijo ? "Tarjeta no registrada" : "Tarjeta detectada"}</h2>
+      <p>${t.fijo ? "Esta tarjeta no está vinculada a ninguna cuenta. Elige la cuenta: la tarjeta quedará vinculada y se hará el pago."
+        : "Esta tarjeta cambia su número en cada toque (pasa con muchas tarjetas bancarias), así que no se puede vincular. Elige quién paga:"}</p>
+      <div class="cjpay">${cu.map(c=>`<button class="btn" data-a="pagarTag" data-id="${esc(c.id)}">${esc(c.nom)}</button>`).join("")}</div></div>
+      <button class="btn wide" data-a="cancelar">Volver</button>`; }
+  if(CJ.st==="prac"){ const p = CJ.pend;
+    return `<div class="card"><h2>Antes de ver el comprobante…</h2>
+      <p><b>${esc(p.nom)}</b> tiene <b>${clp(p.antes)}</b> y va a pagar <b>${clp(p.m)}</b>. ¿Cuánto dinero le queda?</p>
+      <label class="l" for="cjP">Saldo que queda, en pesos</label>
+      <div class="row"><input type="text" inputmode="numeric" id="cjP" autocomplete="off"><button class="btn primary" data-a="revisar">Revisar</button></div>
+      <div id="cjPm"></div></div>`; }
+  if(CJ.st==="res"){ const p = CJ.pend, f = new Date(p.t);
+    return `<div class="card cjv cjc"><div class="cjok${p.ok ? "" : " no"}">${p.ok ? "✓" : "✕"}</div>
+      <h2>${p.ok ? "Pago aprobado" : "Pago rechazado"}</h2>
+      ${p.ok ? "" : `<p>Saldo insuficiente: le faltan <b>${clp(p.m - p.antes)}</b>.</p>`}
+      <div style="text-align:left;margin-top:8px">
+        <div class="cjr"><span>Cliente</span><b>${esc(p.nom)}</b></div>
+        <div class="cjr"><span>Monto</span><b>${clp(p.m)}</b></div>
+        ${p.g ? `<div class="cjr"><span>Detalle</span><b style="white-space:normal">${esc(p.g)}</b></div>` : ""}
+        <div class="cjr"><span>Saldo anterior</span><b>${clp(p.antes)}</b></div>
+        <div class="cjr"><span>Saldo actual</span><b>${clp(p.s)}</b></div>
+        <div class="cjr"><span>Fecha</span><b>${dmy(p.t)} ${hhmm(p.t)}</b></div>
+      </div><p class="tnote" style="margin-top:8px">Comprobante de práctica, sin validez.</p></div>
+      <button class="btn primary wide big" data-a="nuevo">Nuevo cobro</button>`; }
+  const K = ["1","2","3","4","5","6","7","8","9","000","0","⌫"];
+  return `<div class="reads" style="grid-template-columns:1fr"><div class="read cjamt"><span>Monto a cobrar</span><b id="cjA">${clp(CJ.monto)}</b></div></div>
+    <label class="l" for="cjG">Detalle (opcional)</label><input type="text" id="cjG" maxlength="40" placeholder="Ej.: 2 sopaipillas" value="${esc(CJ.glosa)}" autocomplete="off">
+    <div class="cjkeys">${K.map(k=>`<button class="btn" data-k="${k}" aria-label="${k==="⌫" ? "Borrar" : k}">${k}</button>`).join("")}</div>
+    <button class="btn primary wide big" data-a="cobrar">Cobrar</button>
+    <div class="card" style="margin-top:14px"><div class="field switch" style="padding:0"><span class="lb" style="margin:0">Modo práctica<small class="tnote" style="display:block;font-weight:400">El estudiante calcula el saldo que le queda antes de ver el comprobante</small></span><button class="tog${D.caja.prac ? " on" : ""}" data-a="prac" aria-label="Modo práctica"></button></div></div>`;
+}
+function cjCuentasHTML(){
+  const cu = D.caja.cu;
+  return `<div class="card"><h2>Cuentas de práctica</h2>${cu.length ? cu.map(c=>`<div class="cjr"><span><b style="color:var(--text)">${esc(c.nom)}</b><small>${c.tag ? "Tarjeta vinculada" : "Sin tarjeta"}</small></span><b>${clp(c.saldo)}</b></div>
+      <div class="acts" style="margin:4px 0 10px"><button class="btn" data-a="vincular" data-id="${esc(c.id)}">${c.tag ? "Cambiar" : "Vincular"} tarjeta</button><button class="btn" data-a="abonar" data-id="${esc(c.id)}">Abonar</button><button class="btn danger" data-a="borrar" data-id="${esc(c.id)}">Borrar</button></div>`).join("")
+      : `<div class="empty">No hay cuentas todavía.</div>`}</div>
+    <div class="card"><h2>Nueva cuenta</h2>
+      <label class="l" for="cjN">Nombre</label><input type="text" id="cjN" maxlength="30" placeholder="Ej.: Martina" autocomplete="off">
+      <label class="l" for="cjS">Saldo inicial</label><input type="text" inputmode="numeric" id="cjS" placeholder="Ej.: 5000" autocomplete="off">
+      <div class="acts"><button class="btn primary" data-a="crear">Crear cuenta</button></div></div>
+    <p class="tnote">Puedes vincular tarjetas que ya tengas (Bip!, TNE, credenciales). La app solo lee el número del chip: no cobra ni lee datos de ninguna cuenta real, y el número queda guardado solo en este teléfono.</p>`;
+}
+function cjMovsHTML(){
+  const mv = D.caja.mv;
+  return `<div class="card"><h2>Movimientos</h2>${mv.length ? mv.slice(0, 200).map(m=>`<div class="cjr"><span><b style="color:var(--text)">${esc(m.nom)}</b><small>${esc(m.g || (m.ab ? "Abono" : "Pago"))} · ${dmy(m.t)} ${hhmm(m.t)}${m.ok ? "" : " · rechazado"}</small></span>
+      <b class="${m.ab ? "cjpos" : m.ok ? "cjneg" : ""}">${m.ab ? "+" : m.ok ? "−" : ""}${clp(m.m)}<small>Saldo ${clp(m.s)}</small></b></div>`).join("")
+      : `<div class="empty">Aún no hay movimientos.</div>`}</div>
+    <div class="acts"><button class="btn danger" data-a="reiniciar">Reiniciar caja</button></div>`;
+}
+function cjRender(){
+  $$("#cjTab button").forEach(b=>b.classList.toggle("on", b.dataset.c===CJ.tab));
+  $("#cjBody").innerHTML = CJ.tab==="cuentas" ? cjCuentasHTML() : CJ.tab==="movs" ? cjMovsHTML() : cjCobrarHTML();
+}
+function cjLeave(){ if(CJ.st==="espera"){ CJN.stop(); CJ.st = "monto"; } }
+function cjEspera(){
+  if(!D.caja.cu.length){ toast("Primero crea una cuenta en Cuentas"); return; }
+  CJ.st = "espera"; CJ.nfc = "Activando el lector…"; cjRender();
+  CJN.start(cjTag, m=>{ CJ.nfc = m; const e = $("#cjSt"); if(e) e.textContent = m; });
+}
+function cjTag(d){
+  const id = String(d.id || ""), fijo = !!(d.fijo && id);
+  const c = fijo ? D.caja.cu.find(x=>x.tag===id) : null;
+  if(c){ cjPagar(c); return; }
+  CJ.tag = {id, fijo}; CJ.st = "desc"; if(route.name==="caja") cjRender();
+}
+function cjPagar(c){
+  const ok = c.saldo >= CJ.monto;
+  CJ.pend = {cid:c.id, nom:c.nom, ok, antes:c.saldo, m:CJ.monto, g:CJ.glosa.trim(), t:Date.now()};
+  if(ok && D.caja.prac){ CJ.st = "prac"; CJ.int = 0; cjRender(); setTimeout(()=>{ const i = $("#cjP"); if(i) i.focus(); }, 60); }
+  else cjFin();
+}
+function cjFin(){
+  const p = CJ.pend, c = cjCu(p.cid);
+  if(p.ok && c) c.saldo -= p.m;
+  p.s = c ? c.saldo : p.antes;
+  D.caja.mv.unshift({t:p.t, nom:p.nom, m:p.m, g:p.g, ok:p.ok, s:p.s}); if(D.caja.mv.length > 500) D.caja.mv.length = 500;
+  save(); CJ.st = "res"; cjRender();
+}
+function cjRevisar(){
+  const i = $("#cjP"); if(!i) return; const raw = i.value.trim(); if(!raw){ i.focus(); return; }
+  const v = cjInt(raw), r = CJ.pend.antes - CJ.pend.m, box = $("#cjPm");
+  if(v===r){ box.innerHTML = `<div class="cjmsg ok">¡Correcto! Le quedan ${clp(r)}.</div>`; setTimeout(cjFin, 800); return; }
+  CJ.int++;
+  box.innerHTML = `<div class="cjmsg no">${v > r ? "Es menos que eso." : "Es más que eso."} ${CJ.int >= 2 ? `Pista: calcula ${clp(CJ.pend.antes)} − ${clp(CJ.pend.m)}.` : "Inténtalo de nuevo."}</div>`;
+}
+function cjVincular(c){
+  const b = sheet(`<h2>Vincular tarjeta a ${esc(c.nom)}</h2>
+    <div class="cjwave" style="height:140px"><span></span><span></span><span></span><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="6" width="32" height="52" rx="7"/><path d="M27 24a10 10 0 0 1 0 16"/><path d="M33 19a17 17 0 0 1 0 26"/></svg></div>
+    <p class="tnote" id="cjVs" style="text-align:center">Activando el lector…</p>
+    <div class="acts"><button class="btn" id="cjVx">Cancelar</button></div>`);
+  const fin = ()=>{ CJN.stop(); closeSheet(); };
+  b.querySelector("#cjVx").onclick = fin;
+  const lee = d=>{
+    if(!$("#cjVs")) return;
+    const id = String(d.id || "");
+    if(!d.fijo || !id){ $("#cjVs").textContent = "Esta tarjeta cambia su número en cada toque y no se puede vincular. Prueba con otra (Bip!, TNE, credencial); igual podrá pagar al cobrar."; setTimeout(()=>{ if($("#cjVs")) CJN.start(lee, m=>{}); }, 1500); return; }
+    D.caja.cu.forEach(x=>{ if(x.tag===id) x.tag = null; }); c.tag = id; save(); fin(); toast("Tarjeta vinculada a " + c.nom); cjRender();
+  };
+  CJN.start(lee, m=>{ const e = $("#cjVs"); if(e) e.textContent = m; });
+}
+$("#cjTab").onclick = e=>{ const b = e.target.closest("[data-c]"); if(!b) return; if(CJ.st==="espera"){ CJN.stop(); CJ.st = "monto"; } CJ.tab = b.dataset.c; cjRender(); };
+$("#cjBody").addEventListener("input", e=>{ if(e.target.id==="cjG") CJ.glosa = e.target.value; });
+$("#cjBody").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="cjP") cjRevisar(); });
+$("#cjBody").addEventListener("click", e=>{
+  const k = e.target.closest("[data-k]");
+  if(k){ let s = String(CJ.monto); const v = k.dataset.k; s = v==="⌫" ? (s.slice(0, -1) || "0") : (s==="0" ? "" : s) + v;
+    CJ.monto = Math.min(cjInt(s), 9999999); $("#cjA").textContent = clp(CJ.monto); return; }
+  const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a, c = b.dataset.id ? cjCu(b.dataset.id) : null;
+  if(a==="cobrar"){ if(CJ.monto <= 0){ toast("Escribe el monto a cobrar"); return; } cjEspera(); }
+  else if(a==="cancelar"){ CJN.stop(); CJ.st = "monto"; cjRender(); }
+  else if(a==="pagar" && c){ CJN.stop(); cjPagar(c); }
+  else if(a==="pagarTag" && c){ const t = CJ.tag; if(t && t.fijo){ D.caja.cu.forEach(x=>{ if(x.tag===t.id) x.tag = null; }); c.tag = t.id; save(); } cjPagar(c); }
+  else if(a==="revisar") cjRevisar();
+  else if(a==="nuevo"){ CJ.monto = 0; CJ.glosa = ""; CJ.st = "monto"; cjRender(); }
+  else if(a==="prac"){ D.caja.prac = !D.caja.prac; save(); b.classList.toggle("on", D.caja.prac); }
+  else if(a==="crear"){ const n = $("#cjN").value.trim(); if(!n){ $("#cjN").focus(); return; }
+    D.caja.cu.push({id:newId(), nom:n, saldo:cjInt($("#cjS").value), tag:null}); save(); cjRender(); toast("Cuenta creada"); }
+  else if(a==="vincular" && c) cjVincular(c);
+  else if(a==="abonar" && c){ const s = sheet(`<h2>Abonar a ${esc(c.nom)}</h2><label class="l" for="cjAb">Monto en pesos</label><input type="text" inputmode="numeric" id="cjAb" autocomplete="off">
+      <div class="acts"><button class="btn" id="cjAn">Cancelar</button><button class="btn primary" id="cjAo">Abonar</button></div>`);
+    s.querySelector("#cjAn").onclick = closeSheet;
+    s.querySelector("#cjAo").onclick = ()=>{ const v = cjInt(s.querySelector("#cjAb").value); if(v <= 0){ toast("Escribe un monto"); return; }
+      c.saldo += v; D.caja.mv.unshift({t:Date.now(), nom:c.nom, m:v, g:"Abono", ok:true, ab:true, s:c.saldo}); save(); closeSheet(); cjRender(); }; }
+  else if(a==="borrar" && c){ const s = sheet(`<h2>¿Borrar la cuenta de ${esc(c.nom)}?</h2><p class="muted">Sus movimientos quedan en el historial.</p>
+      <div class="acts"><button class="btn" id="cjBn">Cancelar</button><button class="btn danger" id="cjBo">Borrar</button></div>`);
+    s.querySelector("#cjBn").onclick = closeSheet;
+    s.querySelector("#cjBo").onclick = ()=>{ D.caja.cu = D.caja.cu.filter(x=>x!==c); save(); closeSheet(); cjRender(); }; }
+  else if(a==="reiniciar"){ const s = sheet(`<h2>¿Reiniciar la caja?</h2><p class="muted">Se borran todas las cuentas y los movimientos. No se puede deshacer.</p>
+      <div class="acts"><button class="btn" id="cjRn">Cancelar</button><button class="btn danger" id="cjRo">Reiniciar</button></div>`);
+    s.querySelector("#cjRn").onclick = closeSheet;
+    s.querySelector("#cjRo").onclick = ()=>{ D.caja = {cu:[], mv:[], prac:D.caja.prac}; save(); closeSheet(); cjRender(); toast("Caja reiniciada"); }; }
+});
+
 /* ============================== inicio ============================== */
 const TI = {alt:{name:"Alturas", tag:"TRIGONOMETRÍA", sub:"Altura de árboles y edificios con tan α", cam:true},
   fotos:{name:"Funciones en fotos", tag:"FUNCIONES", sub:"Marca puntos en una foto y ajusta un modelo", cam:true},
@@ -2553,8 +2773,9 @@ const TI = {alt:{name:"Alturas", tag:"TRIGONOMETRÍA", sub:"Altura de árboles y
   area:{name:"Área del terreno", tag:"ÁREA · GPS", sub:"Perímetro y área caminando el borde"},
   reac:{name:"Tiempo de reacción", tag:"ESTADÍSTICA", sub:"Datos del curso: media, cuartiles, σ"},
   enc:{name:"Encuesta del curso", tag:"ESTADÍSTICA", sub:"Tablas, gráficos y medidas de una variable"},
-  tablas:{name:"Tabla y cálculos", tag:"HOJA DE CÁLCULO", sub:"Contar, promediar y filtrar datos escribiendo con palabras"}};
-const DEX = [["Geometría y medición", ["alt","tales","pend","area"]], ["Funciones", ["fotos"]], ["Datos y azar", ["tablas","enc","reac","azar"]]];
+  tablas:{name:"Tabla y cálculos", tag:"HOJA DE CÁLCULO", sub:"Contar, promediar y filtrar datos escribiendo con palabras"},
+  caja:{name:"Caja NFC", tag:"FINANZAS", sub:"Cobrar y pagar con tarjeta, con dinero ficticio"}};
+const DEX = [["Geometría y medición", ["alt","tales","pend","area"]], ["Funciones", ["fotos"]], ["Datos y azar", ["tablas","enc","reac","azar"]], ["Finanzas", ["caja"]]];
 function renderDex(){
   $("#dexList").innerHTML = DEX.map(([g, ids])=>`<h2 class="sect dexsec">${g}</h2><div class="dexgrid">` + ids.map(id=>{ const T = TI[id];
     return `<button class="dex${T.cam ? " cam" : ""}" data-t="${id}"><span class="ic">${svgI(id==="tablas" ? "tabla" : id)}</span><em>${T.tag}</em><b>${T.name}</b><small>${T.sub}</small></button>`; }).join("") + `</div>`).join("");
@@ -2563,9 +2784,9 @@ function renderDex(){
 
 /* ============================== navegación (con el botón atrás del teléfono) ============================== */
 const route = {name:"inicio", id:null};
-const ROUTES = ["inicio","alt","pend","fotos","fedit","azar","datos","tabla","ajustes","tales","area","ared","reac","enc","encd","tablas","tabd"];
+const ROUTES = ["inicio","alt","pend","fotos","fedit","azar","datos","tabla","ajustes","tales","area","ared","reac","enc","encd","tablas","tabd","caja"];
 function parse(){ const h = (location.hash||"").replace(/^#/,"");
-  if(["alt","pend","fotos","azar","datos","ajustes","tales","area","reac","enc","tablas"].indexOf(h) >= 0) return {name:h};
+  if(["alt","pend","fotos","azar","datos","ajustes","tales","area","reac","enc","tablas","caja"].indexOf(h) >= 0) return {name:h};
   if(h.indexOf("x-")===0) return {name:"tabd", id:h.slice(2)};
   if(h.indexOf("a-")===0) return {name:"ared", id:h.slice(2)}; if(h.indexOf("e-")===0) return {name:"encd", id:h.slice(2)};
   if(h.indexOf("f-")===0) return {name:"fedit", id:h.slice(2)}; if(h.indexOf("l-")===0) return {name:"tabla", id:h.slice(2)}; return {name:"inicio"}; }
@@ -2584,7 +2805,7 @@ function render(){
   $$(".hw [data-go]").forEach(b=>b.classList.toggle("on", b.dataset.go===grp));
   const T = {inicio:["MatematicApp","Matemática con el teléfono"], alt:["Alturas","Trigonometría con la cámara"], pend:["Pendientes","Inclinación, pendiente y porcentaje"],
     fotos:["Funciones en fotos","Puntos sobre una foto y ajuste"], azar:["Dados y monedas","Frecuencia relativa y probabilidad"], datos:["Datos","Todo lo que has guardado"], ajustes:["Ajustes","Preferencias y ayuda"],
-    tales:["Sombras y Tales","Semejanza de triángulos"], area:["Área del terreno","Perímetro y área con GPS"], reac:["Tiempo de reacción","Datos para estadística"], enc:["Encuesta del curso","Variables y estadística"], tablas:["Tabla y cálculos","Hoja de cálculo con palabras"]};
+    tales:["Sombras y Tales","Semejanza de triángulos"], area:["Área del terreno","Perímetro y área con GPS"], reac:["Tiempo de reacción","Datos para estadística"], enc:["Encuesta del curso","Variables y estadística"], tablas:["Tabla y cálculos","Hoja de cálculo con palabras"], caja:["Caja NFC","Pagos con dinero ficticio"]};
   if(route.name==="fedit"){ $("#tTitle").textContent = fotById(route.id).name; $("#tSub").textContent = "Funciones en fotos"; }
   else if(route.name==="ared"){ $("#tTitle").textContent = terById(route.id).name; $("#tSub").textContent = "Área del terreno"; }
   else if(route.name==="tabd"){ $("#tTitle").textContent = tabById(route.id).name; $("#tSub").textContent = "Tabla y cálculos"; }
@@ -2610,6 +2831,7 @@ function render(){
   if(route.name==="encd") encRender(route.id);
   if(route.name==="tablas") renderTabList();
   if(route.name==="tabd") xEnter(route.id);
+  if(route.name==="caja") cjRender(); else cjLeave();
 }
 function redraw(){ const n = route.name;
   if(n==="fedit") fDraw(); if(n==="azar") azDraw(); if(n==="tales") talDraw(); if(n==="reac") statsDraw("rx");

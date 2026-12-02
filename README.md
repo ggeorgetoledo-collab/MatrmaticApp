@@ -17,12 +17,15 @@ Página web y app Android para hacer matemática con el teléfono (iPhone y Andr
 - **Tiempo de reacción** (estadística): cada estudiante toca cuando la pantalla cambia a verde o cuando suena un pitido; con los datos de todo el curso se obtienen las mismas medidas y gráficos, con curva normal, y se compara el estímulo visual con el sonoro.
 - **Dados y monedas** (probabilidad): moneda, dado o suma de dos dados, simulados o registrando lanzamientos reales. Tabla de frecuencias, gráfico de frecuencia relativa frente a probabilidad teórica (regla de Laplace) y gráfico de convergencia (ley de los grandes números).
 
+**Finanzas**
+- **Caja NFC** (simulador de pagos con dinero ficticio): se escribe el monto, se cobra y el estudiante acerca su tarjeta al teléfono; se descuenta de su cuenta de práctica y aparece un comprobante marcado como simulación, con historial de movimientos y abonos. Se pueden vincular tarjetas que ya existen (Bip!, TNE, credenciales): solo se lee el número del chip. Las tarjetas bancarias que cambian su número en cada toque igual sirven (la caja pregunta quién paga), y sin tarjeta está *Simular toque*. El **modo práctica** pide calcular el saldo que queda antes de mostrar el comprobante. En el APK el NFC usa el modo lector nativo de Android (`apk/NfcLector.java`); en el navegador, Web NFC de Chrome para Android.
+
 Todo queda en **Datos**: tablas con CSV, fotos, terrenos, tablas, encuestas, sesiones y experimentos guardados.
 
 Ábrela en: https://ggeorgetoledo-collab.github.io/MatrmaticApp/
 
 **App Android (APK):** https://github.com/ggeorgetoledo-collab/MatrmaticApp/releases/download/apk/MatematicApp.apk
 
-El APK se compila solo con GitHub Actions (`.github/workflows/apk.yml`) usando Capacitor: `apk/preparar.sh` arma el proyecto Android desde `index.html`, con permisos de cámara y ubicación, ícono propio y pantalla siempre encendida. `apk/iconos.py` genera los íconos de `apk/res`.
+El APK se compila solo con GitHub Actions (`.github/workflows/apk.yml`) usando Capacitor: `apk/preparar.sh` arma el proyecto Android desde `index.html`, con permisos de cámara, ubicación y NFC, ícono propio y pantalla siempre encendida. `apk/iconos.py` genera los íconos de `apk/res`.
 
 Profesor Gonzalo George Toledo
