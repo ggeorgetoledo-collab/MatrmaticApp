@@ -328,6 +328,28 @@ textarea{min-height:70px;resize:vertical}
 .pos-keys button:active,.pos-fn button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0c0f}
 .pos-fn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pos-fn .r{background:#d6392a;color:#fff}.pos-fn .y{background:#f1c232;color:#15171b}.pos-fn .g{background:#2f9e44;color:#fff;font-size:24px}
+.posfs{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 70% at 50% 0%,#3a3f4a,#15171b);display:flex;flex-direction:column;
+  padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.posfs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#cfd5de;font-family:var(--pix);font-size:11px;letter-spacing:.04em;padding:0 4px 6px}
+.posfs-top button{min-height:36px;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;border:1.5px solid rgba(255,255,255,.25)}
+.posfs .pos{flex:1;min-height:0;max-width:560px;width:100%;display:flex;flex-direction:column;position:relative}
+.posfs .pos-scr{flex:1;min-height:0}
+.posfs .pos-body{overflow:auto;gap:clamp(3px,.8vh,8px)}
+.posfs .pos-big{font-size:clamp(32px,6.2vh,60px)}
+.posfs .pos-mid{font-size:clamp(21px,3.6vh,34px)}
+.posfs .pos-code{font-size:clamp(26px,5vh,44px)}
+.posfs .pos-s{font-size:clamp(13px,1.9vh,17px)}
+.posfs .pos-t{font-size:clamp(12px,1.7vh,15px)}
+.posfs .pos-menu{font-size:clamp(18px,3.2vh,28px)}
+.posfs .pos-menu span{width:clamp(24px,3.6vh,34px);height:clamp(24px,3.6vh,34px);font-size:clamp(14px,2.2vh,20px)}
+.posfs .pos-keys button,.posfs .pos-fn button{min-height:clamp(46px,7.4vh,78px);font-size:clamp(20px,3.2vh,30px)}
+.pos-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+.pos-chips button{min-height:40px;padding:0 12px;border-radius:8px;background:#2b3442;color:#fff;font-size:14px;font-weight:700}
+.pos-nfc{font-size:12px;color:#5d6674;max-width:320px}
+.pos-paper{position:absolute;left:10%;right:10%;top:4px;z-index:3;max-height:82%;overflow:auto;animation:cjpp .5s ease-out}
+.pos-paper .vch{margin:0 auto;max-width:none}
+.pos-paper button{display:block;width:100%;min-height:44px;margin-top:6px;border-radius:8px;background:#2b3442;color:#fff;font-weight:700;border:1.5px solid #0b0c0f}
+@keyframes cjpp{from{transform:translateY(-40%);opacity:0}to{transform:none;opacity:1}}
 .vch{max-width:300px;margin:14px auto;background:#fffdf7;color:#15171b;border:1.5px solid #b9b2a3;padding:14px 14px 18px;font-family:"Courier New",ui-monospace,monospace;font-size:13px;line-height:1.45;position:relative;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .vch::after{content:"SIMULACIÓN";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-24deg);font-family:var(--pix);font-size:30px;color:#c0392b;opacity:.13;pointer-events:none}
 .vch-c{text-align:center}.vch-l{border-top:1.5px dashed #8c8576;margin:8px 0}.vch-r{display:flex;justify-content:space-between;gap:8px}.vch-r span:last-child{text-align:right;font-weight:700}
@@ -726,6 +748,7 @@ textarea{min-height:70px;resize:vertical}
   <span class="grille" aria-hidden="true"><i></i><i></i><i></i></span>
 </nav>
 
+<div class="posfs" id="posFS" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="box" id="sheetBox" role="dialog" aria-modal="true"></div></div>
 <div class="sim" id="sim" hidden>
   <b>Simulador</b> (sin sensores)
@@ -2638,8 +2661,8 @@ function cjMov(c, tipo, m, g, extra){
 function cjFallo(c){ c.f = (c.f||0) + 1; if(c.f >= 3) c.blq = true; save(); return Math.max(0, 3 - c.f); }
 const cjQuedan = q=>`Te quedan ${q} intento${q===1 ? "" : "s"}.`;
 
-const CJ = {tab:"pos",
-  T:{st:"menu", op:"venta", monto:0, pin:"", cod:"", cid:null, nfc:"", msg:null, next:"menu", vch:null, antes:0, int:0, tag:null},
+const CJ = {tab:"pos", prev:"app", profOk:false,
+  T:{st:"menu", op:"venta", monto:0, pin:"", cod:"", ans:"", pm:"", cid:null, nfc:"", msg:null, next:"menu", vch:null, antes:0, int:0, tag:null},
   A:{cid:null, v:"home", dest:null, m:"", g:"", comp:null}};
 
 const CJN = {cb:null, ac:null, h:null,
@@ -2707,16 +2730,16 @@ const OPT = {venta:"VENTA", giro:"GIRO CON TARJETA", girocod:"GIRO CON CÓDIGO",
 function posScr(){
   const T = CJ.T, tit = OPT[T.op], m = clp(T.monto);
   switch(T.st){
-    case "menu": return `<div class="pos-t">MENÚ PRINCIPAL</div><div class="pos-menu"><span>1</span> VENTA<br><span>2</span> GIRO<br><span>3</span> CONSULTA DE SALDO</div>`;
+    case "menu": return `<div class="pos-t">MENÚ PRINCIPAL</div><div class="pos-menu"><span>1</span> VENTA<br><span>2</span> GIRO<br><span>3</span> CONSULTA DE SALDO</div><div class="pos-nfc">Verde: OK · amarillo: borrar · rojo: anular</div>`;
     case "giromodo": return `<div class="pos-t">GIRO</div><div class="pos-menu"><span>1</span> CON TARJETA<br><span>2</span> CON CÓDIGO</div><div class="pos-s">✕ PARA VOLVER</div>`;
     case "monto": return `<div class="pos-t">${tit}</div><div class="pos-s">INGRESE MONTO</div><div class="pos-big">${m}</div><div class="pos-s">OK PARA CONTINUAR</div>`;
     case "cod": return `<div class="pos-t">${tit}</div><div class="pos-s">INGRESE CÓDIGO DE GIRO</div><div class="pos-big pos-code">${(T.cod + "______").slice(0, 6)}</div><div class="pos-s">OK PARA CONTINUAR</div>`;
     case "codok": { const c = cjCu(T.cid); return `<div class="pos-t">${tit}</div><div class="pos-s">${esc(c ? c.nom.toUpperCase() : "")}</div><div class="pos-big">${m}</div><div class="pos-s">OK PARA CONFIRMAR</div>`; }
-    case "tarjeta": return `<div class="pos-t">${tit}</div>${T.op==="saldo" ? "" : `<div class="pos-big">${m}</div>`}<svg class="pos-cl" viewBox="0 0 40 24" aria-hidden="true"><path d="M8 6a8 8 0 0 1 0 12M14 3a13 13 0 0 1 0 18M20 0.5a17 17 0 0 1 0 23"/></svg><div class="pos-s">ACERQUE SU TARJETA</div>`;
-    case "elige": return `<div class="pos-t">${tit}</div><div class="pos-mid">TARJETA DETECTADA</div><div class="pos-s">SELECCIONE TITULAR</div>`;
+    case "tarjeta": return `<div class="pos-t">${tit}</div>${T.op==="saldo" ? "" : `<div class="pos-big">${m}</div>`}<svg class="pos-cl" viewBox="0 0 40 24" aria-hidden="true"><path d="M8 6a8 8 0 0 1 0 12M14 3a13 13 0 0 1 0 18M20 0.5a17 17 0 0 1 0 23"/></svg><div class="pos-s">ACERQUE SU TARJETA</div><div class="pos-nfc" id="posN">${esc(T.nfc)}</div>${posChips("SIMULAR TOQUE")}`;
+    case "elige": return `<div class="pos-t">${tit}</div><div class="pos-mid">TARJETA DETECTADA</div><div class="pos-s">SELECCIONE TITULAR</div><div class="pos-nfc">Esta tarjeta cambia su número en cada toque</div>${posChips("")}`;
     case "pin": return `<div class="pos-t">${tit}</div>${T.op==="saldo" ? "" : `<div class="pos-s">${m}</div>`}<div class="pos-s">INGRESE PIN</div><div class="pos-big pos-code">${"●".repeat(T.pin.length) + "○".repeat(4 - T.pin.length)}</div><div class="pos-s">OK PARA CONFIRMAR</div>`;
     case "proc": return `<div class="pos-t">${tit}</div><div class="pos-mid">PROCESANDO</div><div class="pos-s pos-blink">COMUNICANDO CON BANCO AULA…</div>`;
-    case "prac": return `<div class="pos-t">${tit}</div><div class="pos-mid">ESPERANDO…</div><div class="pos-s">EL CLIENTE CALCULA SU SALDO</div>`;
+    case "prac": return `<div class="pos-t">${tit} · MODO PRÁCTICA</div><div class="pos-s">SALDO ${clp(T.antes)} · ${T.op==="venta" ? "PAGA" : "GIRA"} ${clp(T.monto)}</div><div class="pos-mid">¿CUÁNTO LE QUEDARÁ?</div><div class="pos-big">${T.ans ? clp(cjInt(T.ans)) : "$ _"}</div><div class="pos-s ${T.pm.indexOf("CORRECTO")===0 ? "pos-ok" : "pos-no"}">${esc(T.pm) || "ESCRIBA Y PRESIONE OK"}</div>`;
     case "msg": { const g = T.msg; return `<div class="pos-t">${esc(g[0])}</div><div class="pos-mid ${g[2]||""}">${esc(g[1])}</div>${g[3] ? `<div class="pos-s">${esc(g[3])}</div>` : ""}<div class="pos-s">OK PARA CONTINUAR</div>`; }
     case "res": { const r = T.res;
       if(r.tipo==="saldo") return `<div class="pos-t">${tit}</div><div class="pos-s">SALDO DISPONIBLE</div><div class="pos-big">${clp(r.s)}</div><div class="pos-s">OK PARA TERMINAR</div>`;
@@ -2733,26 +2756,20 @@ function posVch(){ const v = CJ.T.vch; if(!v) return "";
     <div class="vch-r"><span>SALDO DISPONIBLE</span><span>${clp(v.s)}</span></div><div class="vch-l"></div>
     <div class="vch-c">DINERO FICTICIO · SIN VALIDEZ</div></div>`;
 }
-function posExtra(){
-  const T = CJ.T, cu = D.caja.cu, btns = cu.map(c=>`<button class="btn" data-a="posCu" data-id="${esc(c.id)}">${esc(c.nom)}</button>`).join("");
-  let h = "";
-  if(T.st==="tarjeta") h += `<p class="tnote" id="posN" style="text-align:center;margin-top:12px">${esc(T.nfc)}</p>
-    <div class="card" style="margin-top:10px"><h2>Simular toque</h2><p>Sin tarjeta, elige de quién es:</p><div class="cjpay">${btns}</div></div>`;
-  if(T.st==="elige") h += `<div class="card" style="margin-top:12px"><h2>¿De quién es la tarjeta?</h2><p>Esta tarjeta cambia su número en cada toque (pasa con muchas tarjetas bancarias), así que la caja no la reconoce sola.</p><div class="cjpay">${btns}</div></div>`;
-  if(T.st==="prac"){ const c = cjCu(T.cid);
-    h += `<div class="card" style="margin-top:12px"><h2>Antes de terminar…</h2><p><b>${esc(c.nom)}</b> tiene <b>${clp(T.antes)}</b> y ${T.op==="venta" ? "va a pagar" : "va a girar"} <b>${clp(T.monto)}</b>. ¿Cuánto dinero le queda en la cuenta?</p>
-      <label class="l" for="posP">Saldo que queda, en pesos</label><div class="row"><input type="text" inputmode="numeric" id="posP" autocomplete="off"><button class="btn primary" data-a="posRev">Revisar</button></div><div id="posPm"></div></div>`; }
-  if(T.vch) h += posVch();
-  if(T.st==="menu" && !T.vch) h += `<p class="tnote" style="margin-top:12px">Usa el teclado de la caja. Verde: OK · amarillo: borrar · rojo: anular. Para girar con código, el estudiante lo genera antes en Mi cuenta.</p>`;
-  return h;
-}
+function posChips(lbl){ const cu = D.caja.cu; if(!cu.length) return "";
+  return `${lbl ? `<div class="pos-nfc" style="margin-top:6px">${lbl}:</div>` : ""}<div class="pos-chips">${cu.map(c=>`<button data-a="posCu" data-id="${esc(c.id)}">${esc(c.nom)}</button>`).join("")}</div>`; }
 function posRender(){
-  const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
-  $("#cjBody").innerHTML = `<div class="pos"><div class="pos-slot"></div>
-    <div class="pos-scr"><div class="pos-bar"><span>${hhmm(Date.now())}</span><span>BANCO AULA · SIMULADOR</span><span>▮▮▮</span></div><div class="pos-body">${posScr()}</div></div>
+  const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"], T = CJ.T, F = $("#posFS");
+  $("#cjBody").innerHTML = `<div class="card cjc"><h2>Caja en pantalla completa</h2><p>La caja se abre ocupando toda la pantalla. Para volver, toca <b>Salir</b> arriba a la derecha.</p><div class="acts"><button class="btn primary" data-a="posAbrir">Abrir caja</button></div></div>`;
+  F.innerHTML = `<div class="posfs-top"><span>BANCO AULA · SIMULADOR · DINERO FICTICIO</span><button data-a="posSalir">Salir</button></div>
+    <div class="pos"><div class="pos-slot"></div>
+    ${T.vch && !T.vchX ? `<div class="pos-paper">${posVch()}<button data-a="posVchX">Retirar comprobante</button></div>` : ""}
+    <div class="pos-scr"><div class="pos-bar"><span>${hhmm(Date.now())}</span><span>BANCO AULA</span><span>▮▮▮</span></div><div class="pos-body">${posScr()}</div></div>
     <div class="pos-keys">${keys.map(k=>`<button data-t="${k}">${k}</button>`).join("")}</div>
-    <div class="pos-fn"><button class="r" data-t="x" aria-label="Anular">✕</button><button class="y" data-t="b" aria-label="Borrar">←</button><button class="g" data-t="ok" aria-label="OK">○</button></div></div>${posExtra()}`;
+    <div class="pos-fn"><button class="r" data-t="x" aria-label="Anular">✕</button><button class="y" data-t="b" aria-label="Borrar">←</button><button class="g" data-t="ok" aria-label="OK">○</button></div></div>`;
+  F.hidden = !(route.name==="caja" && CJ.tab==="pos");
 }
+function posCerrar(){ $("#posFS").hidden = true; $("#posFS").innerHTML = ""; }
 function posMsg(arr, next){ const T = CJ.T; T.msg = arr; T.next = next || "menu"; T.st = "msg"; posRender(); }
 function posEsperar(){ const T = CJ.T; T.st = "tarjeta"; T.nfc = "Activando el lector…"; posRender();
   CJN.start(posTag, m=>{ T.nfc = m; const e = $("#posN"); if(e) e.textContent = m; }); }
@@ -2788,7 +2805,7 @@ function posCodigo(){
 }
 function posCobro(c){
   const T = CJ.T, ok = c.saldo >= T.monto; T.antes = c.saldo;
-  if(ok && D.caja.prac){ T.st = "prac"; T.int = 0; posRender(); setTimeout(()=>{ const i = $("#posP"); if(i) i.focus(); }, 60); return; }
+  if(ok && D.caja.prac){ T.st = "prac"; T.int = 0; T.ans = ""; T.pm = ""; posRender(); return; }
   posFin(c, ok);
 }
 function posFin(c, ok){
@@ -2801,16 +2818,17 @@ function posFin(c, ok){
     save();
     const aut = String(100000 + Math.floor(Math.random()*900000));
     T.res = {tipo:T.op==="venta" ? "venta" : "giro", ok, aut, m:T.monto, s:c.saldo};
-    T.vch = {tit:OPT[T.op], fecha:`${dmy(Date.now())}  ${hhmm(Date.now())}`, nom:c.nom, medio:T.op==="girocod" ? ["CÓDIGO", "••••" + T.cod.slice(-2)] : ["TARJETA", c.tag ? "••••" + c.tag.replace(/:/g, "").slice(-4).toUpperCase() : "SIMULADA"], m:T.monto, ok, aut, s:c.saldo};
+    T.vchX = false; T.vch = {tit:OPT[T.op], fecha:`${dmy(Date.now())}  ${hhmm(Date.now())}`, nom:c.nom, medio:T.op==="girocod" ? ["CÓDIGO", "••••" + T.cod.slice(-2)] : ["TARJETA", c.tag ? "••••" + c.tag.replace(/:/g, "").slice(-4).toUpperCase() : "SIMULADA"], m:T.monto, ok, aut, s:c.saldo};
     T.st = "res"; if(route.name==="caja" && CJ.tab==="pos") posRender();
   }, 1200);
 }
 function posRevisar(){
-  const T = CJ.T, i = $("#posP"); if(!i) return; if(!i.value.trim()){ i.focus(); return; }
-  const v = cjInt(i.value), r = T.antes - T.monto, box = $("#posPm");
-  if(v===r){ box.innerHTML = `<div class="cjmsg ok">¡Correcto! Le quedan ${clp(r)}.</div>`; setTimeout(()=>{ const c = cjCu(T.cid); if(c) posFin(c, true); }, 800); return; }
-  T.int++;
-  box.innerHTML = `<div class="cjmsg no">${v > r ? "Es menos que eso." : "Es más que eso."} ${T.int >= 2 ? `Pista: calcula ${clp(T.antes)} − ${clp(T.monto)}.` : "Inténtalo de nuevo."}</div>`;
+  const T = CJ.T; if(!T.ans) return;
+  const v = cjInt(T.ans), r = T.antes - T.monto;
+  if(v===r){ T.pm = "CORRECTO"; posRender(); setTimeout(()=>{ const c = cjCu(T.cid); if(c && T.st==="prac") posFin(c, true); }, 900); return; }
+  T.int++; T.ans = "";
+  T.pm = (v > r ? "ES MENOS QUE ESO" : "ES MÁS QUE ESO") + (T.int >= 2 ? ` · PISTA: ${clp(T.antes)} − ${clp(T.monto)}` : " · INTENTE DE NUEVO");
+  posRender();
 }
 function posKey(k){
   const T = CJ.T, dig = /^\d$/.test(k);
@@ -2839,6 +2857,8 @@ function posKey(k){
       if(k==="ok" || k==="x"){ T.st = k==="x" ? "menu" : T.next; if(T.st==="tarjeta"){ posEsperar(); return; } } else return; break;
     case "res":
       if(k==="ok" || k==="x") T.st = "menu"; else return; break;
+    case "prac":
+      if(dig && T.ans.length < 8){ T.ans += k; T.pm = ""; } else if(k==="b") T.ans = T.ans.slice(0, -1); else if(k==="ok"){ posRevisar(); return; } else if(k==="x"){ T.st = "menu"; } else return; break;
     default: return;
   }
   posRender();
@@ -2956,9 +2976,20 @@ function cjVincular(c){
 }
 
 /* ---------- PROFESOR ---------- */
+function profAbrir(){
+  if(!D.caja.pp){ cjNueva("Crea la clave del profesor", 4, "4 dígitos. Con ella se entra a esta pestaña; no se la des a los estudiantes.", v=>{ D.caja.pp = cjHash(v, "profesor"); save(); CJ.profOk = true; closeSheet(); toast("Clave de profesor creada"); cjRender(); }); return; }
+  cjPad({t:"Clave del profesor", s:"Ingresa la clave de 4 dígitos.", n:4, ok:v=>{ if(cjHash(v, "profesor")===D.caja.pp){ CJ.profOk = true; closeSheet(); cjRender(); return; } return "Clave incorrecta."; }});
+}
 function profRender(){
   const cu = D.caja.cu, mv = D.caja.mv;
-  $("#cjBody").innerHTML = `<div class="card"><div class="field switch" style="padding:0"><span class="lb" style="margin:0">Modo práctica<small class="tnote" style="display:block;font-weight:400">En la caja, el estudiante calcula el saldo que le queda antes de terminar la compra o el giro</small></span><button class="tog${D.caja.prac ? " on" : ""}" data-a="prac" aria-label="Modo práctica"></button></div></div>
+  if(!CJ.profOk){
+    $("#cjBody").innerHTML = `<div class="card cjc"><h2>Zona del profesor</h2><p>${D.caja.pp ? "Ingresa la clave del profesor para administrar cuentas, abonos y claves." : "Primero crea la clave del profesor. Los estudiantes no podrán entrar a esta pestaña."}</p>
+      <div class="acts"><button class="btn primary" data-a="profIn">${D.caja.pp ? "Ingresar clave" : "Crear clave"}</button></div>
+      ${D.caja.pp ? `<div class="acts"><button class="btn danger" data-a="profOlvido">Olvidé la clave</button></div>` : ""}</div>`;
+    return;
+  }
+  $("#cjBody").innerHTML = `<div class="card"><div class="acts" style="margin-top:0"><button class="btn" data-a="profCamb">Cambiar clave de profesor</button><button class="btn" data-a="profOut">Cerrar zona profesor</button></div></div>
+    <div class="card"><div class="field switch" style="padding:0"><span class="lb" style="margin:0">Modo práctica<small class="tnote" style="display:block;font-weight:400">En la caja, el estudiante calcula el saldo que le queda antes de terminar la compra o el giro</small></span><button class="tog${D.caja.prac ? " on" : ""}" data-a="prac" aria-label="Modo práctica"></button></div></div>
     <div class="card"><h2>Cuentas</h2>${cu.length ? cu.map(c=>`<div class="cjr"><span><b style="color:var(--text)">${esc(c.nom)}</b><small>${c.blq ? "Bloqueada" : cjListo(c) ? "Claves creadas" : "Claves pendientes (primer uso)"} · ${c.tag ? "tarjeta vinculada" : "sin tarjeta"}</small></span><b>${clp(c.saldo)}</b></div>
       <div class="cjpay cjsm" style="margin:2px 0 12px"><button class="btn" data-a="abonar" data-id="${esc(c.id)}">Abonar</button><button class="btn" data-a="vincular" data-id="${esc(c.id)}">Tarjeta</button>${c.blq ? `<button class="btn" data-a="desbloq" data-id="${esc(c.id)}">Desbloquear</button>` : ""}<button class="btn" data-a="restab" data-id="${esc(c.id)}">Restablecer claves</button><button class="btn danger" data-a="borrar" data-id="${esc(c.id)}">Borrar</button></div>`).join("")
       : `<div class="empty">No hay cuentas todavía.</div>`}</div>
@@ -2977,11 +3008,13 @@ function cjRender(){
   $$("#cjTab button").forEach(b=>b.classList.toggle("on", b.dataset.c===CJ.tab));
   if(CJ.tab==="app") bkRender(); else if(CJ.tab==="prof") profRender(); else posRender();
 }
-function cjLeave(){ CJN.stop(); const T = CJ.T; if(T.st==="tarjeta" || T.st==="elige") T.st = "menu"; CJ.A.cid = null; }
-$("#cjTab").onclick = e=>{ const b = e.target.closest("[data-c]"); if(!b || b.dataset.c===CJ.tab) return; cjLeave(); CJ.tab = b.dataset.c; cjRender(); };
+function cjLeave(){ CJN.stop(); const T = CJ.T; if(T.st==="tarjeta" || T.st==="elige") T.st = "menu"; CJ.A.cid = null; CJ.profOk = false; posCerrar(); }
+$("#cjTab").onclick = e=>{ const b = e.target.closest("[data-c]"); if(!b) return; const c = b.dataset.c;
+  if(c===CJ.tab){ if(c==="pos") posRender(); return; }
+  cjLeave(); CJ.profOk = false; CJ.prev = CJ.tab; CJ.tab = c; cjRender(); if(c==="prof") profAbrir(); };
 $("#cjBody").addEventListener("input", e=>{ if(e.target.id==="bkM") CJ.A.m = e.target.value; if(e.target.id==="bkG") CJ.A.g = e.target.value; });
 $("#cjBody").addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.id==="posP") posRevisar(); });
-$("#cjBody").addEventListener("click", e=>{
+function cjClick(e){
   const t = e.target.closest("[data-t]"); if(t){ posKey(t.dataset.t); return; }
   const bb = e.target.closest("[data-b]");
   if(bb){ const a = bb.dataset.b, A = CJ.A, c = A.cid ? cjCu(A.cid) : null;
@@ -3027,8 +3060,18 @@ $("#cjBody").addEventListener("click", e=>{
     s.querySelector("#cjAo").onclick = ()=>{ const v = cjInt(s.querySelector("#cjAb").value); if(v <= 0){ toast("Escribe un monto"); return; }
       c.saldo += v; cjMov(c, "abono", v, "Abono del profesor"); save(); closeSheet(); cjRender(); }; }
   else if(a==="borrar" && c) cjConfirma(`¿Borrar la cuenta de ${esc(c.nom)}?`, "Sus movimientos quedan en el historial.", "Borrar", ()=>{ D.caja.cu = D.caja.cu.filter(x=>x!==c); save(); });
-  else if(a==="reiniciar") cjConfirma("¿Reiniciar la caja?", "Se borran todas las cuentas, claves, códigos de giro y movimientos. No se puede deshacer.", "Reiniciar", ()=>{ D.caja = {cu:[], mv:[], gc:[], prac:D.caja.prac}; save(); toast("Caja reiniciada"); });
-});
+  else if(a==="reiniciar") cjConfirma("¿Reiniciar la caja?", "Se borran todas las cuentas, claves, códigos de giro y movimientos. No se puede deshacer.", "Reiniciar", ()=>{ D.caja = {cu:[], mv:[], gc:[], prac:D.caja.prac, pp:D.caja.pp}; save(); toast("Caja reiniciada"); });
+  else if(a==="profIn") profAbrir();
+  else if(a==="profOut"){ CJ.profOk = false; cjRender(); }
+  else if(a==="profCamb") cjPad({t:"Clave del profesor: escribe la actual", s:"Para cambiarla, primero confirma la actual.", n:4, ok:v=>{ if(cjHash(v, "profesor")!==D.caja.pp) return "Clave incorrecta.";
+      cjNueva("Clave del profesor: crea la nueva", 4, "4 dígitos.", w=>{ D.caja.pp = cjHash(w, "profesor"); save(); closeSheet(); toast("Clave de profesor cambiada"); }, w=>w===v ? "Debe ser distinta de la actual." : undefined); }});
+  else if(a==="profOlvido") cjConfirma("¿Olvidaste la clave del profesor?", "La única forma de recuperarla es reiniciar la caja: se borran todas las cuentas, claves, códigos de giro y movimientos, y luego creas una clave nueva.", "Reiniciar todo", ()=>{ D.caja = {cu:[], mv:[], gc:[], prac:false}; CJ.profOk = false; save(); toast("Caja reiniciada"); });
+  else if(a==="posAbrir"){ posRender(); }
+  else if(a==="posSalir"){ cjLeave(); posCerrar(); CJ.tab = CJ.prev==="pos" ? "app" : CJ.prev; cjRender(); }
+  else if(a==="posVchX"){ CJ.T.vchX = true; posRender(); }
+}
+$("#cjBody").addEventListener("click", cjClick);
+$("#posFS").addEventListener("click", cjClick);
 
 /* ============================== inicio ============================== */
 const TI = {alt:{name:"Alturas", tag:"TRIGONOMETRÍA", sub:"Altura de árboles y edificios con tan α", cam:true},
